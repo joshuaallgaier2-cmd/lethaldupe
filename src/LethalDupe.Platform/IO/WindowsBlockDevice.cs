@@ -10,11 +10,17 @@ public sealed class WindowsBlockDevice : IBlockDevice
 {
     private readonly SafeFileHandle _handle;
     private readonly bool _write;
+    private readonly bool _tookOffline;
 
     private WindowsBlockDevice(SafeFileHandle handle, string name, ulong size, int sectorSize, bool write)
     {
         _handle = handle;
         _write = write;
+        // A raw write into a region that a mounted volume owns fails with "Access is denied", and Windows
+        // remounts (or mounts the new partitions of) the disk as soon as the layout changes. Take a
+        // physical disk offline for the duration of a write so the copy and verify can run, then bring it back.
+        if (write && name.StartsWith(@"\\.\PhysicalDrive", StringComparison.OrdinalIgnoreCase))
+            _tookOffline = WindowsNative.SetDiskOffline(handle, true);
         Name = name;
         SizeBytes = size;
         SectorSize = sectorSize;
@@ -47,13 +53,31 @@ public sealed class WindowsBlockDevice : IBlockDevice
         WindowsNative.Write(_handle, offset, buffer);
     }
 
+    /// <summary>The length the OS reports for this device (IOCTL_DISK_GET_LENGTH_INFO), or null if unavailable.</summary>
+    public ulong? QueryLength()
+    {
+        var output = new byte[8];
+        return WindowsNative.TryControl(_handle, 0x0007405C, null, output, out var returned) && returned == 8
+            ? BitConverter.ToUInt64(output, 0)
+            : null;
+    }
+
     public void Flush()
     {
         if (_write)
             WindowsNative.Flush(_handle);
     }
 
-    public void Dispose() => _handle.Dispose();
+    public void Dispose()
+    {
+        if (_tookOffline)
+        {
+            WindowsNative.SetDiskOffline(_handle, false);
+            WindowsNative.UpdateDiskProperties(_handle);
+        }
+
+        _handle.Dispose();
+    }
 
     private void Validate(ulong offset, int length)
     {
@@ -122,6 +146,23 @@ internal static partial class WindowsNative
             pinned.Free();
         }
     }
+
+    private const uint IoctlDiskSetDiskAttributes = 0x0007C0F4;
+    private const uint IoctlDiskUpdateProperties = 0x00070140;
+
+    /// <summary>Sets or clears the (non-persistent) offline attribute of a physical disk. Returns true if it changed.</summary>
+    public static bool SetDiskOffline(SafeFileHandle handle, bool offline)
+    {
+        // SET_DISK_ATTRIBUTES: Version(4)=40, Persist(1)+pad(3), Attributes(8), AttributesMask(8), Reserved[4](16)
+        var input = new byte[40];
+        BitConverter.GetBytes(40).CopyTo(input, 0);
+        BitConverter.GetBytes(offline ? 1UL : 0UL).CopyTo(input, 8);
+        BitConverter.GetBytes(1UL).CopyTo(input, 16);
+        return TryControl(handle, IoctlDiskSetDiskAttributes, input, new byte[1], out _);
+    }
+
+    public static void UpdateDiskProperties(SafeFileHandle handle) =>
+        TryControl(handle, IoctlDiskUpdateProperties, null, new byte[1], out _);
 
     public static void Flush(SafeFileHandle handle)
     {
