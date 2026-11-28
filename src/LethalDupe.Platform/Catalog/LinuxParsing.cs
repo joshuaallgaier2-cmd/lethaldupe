@@ -45,12 +45,36 @@ public static class LinuxSystemDisks
             var link = readLink(current);
             if (string.IsNullOrWhiteSpace(link))
                 return current;
-            current = Path.IsPathRooted(link)
+            current = link.StartsWith('/')
                 ? link
-                : Path.GetFullPath(Path.Combine(Path.GetDirectoryName(current) ?? "/", link));
+                : ResolveRelative(current, link);
         }
 
         return current;
+    }
+
+    // Linux paths are always '/'-separated; do not use System.IO.Path here or the result
+    // changes with the host OS (on Windows it produced "D:\dev\dm-0").
+    private static string ResolveRelative(string current, string link)
+    {
+        var parts = new List<string>(current.Split('/', StringSplitOptions.RemoveEmptyEntries));
+        if (parts.Count > 0)
+            parts.RemoveAt(parts.Count - 1);
+        foreach (var segment in link.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (segment == ".")
+                continue;
+            if (segment == "..")
+            {
+                if (parts.Count > 0)
+                    parts.RemoveAt(parts.Count - 1);
+                continue;
+            }
+
+            parts.Add(segment);
+        }
+
+        return "/" + string.Join('/', parts);
     }
 
     public static IReadOnlyList<string> ResolvePhysical(string device, Func<string, IEnumerable<string>> slaves)

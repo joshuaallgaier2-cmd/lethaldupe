@@ -3,7 +3,7 @@
              xmlns:vm="using:LethalDupe.ViewModels"
              xmlns:views="using:LethalDupe.Views"
              x:Class="LethalDupe.App"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Default">
   <Application.DataTemplates>
     <DataTemplate DataType="{x:Type vm:DiskListViewModel}">
       <views:DiskListView />
@@ -15,30 +15,94 @@
       <views:OperationView />
     </DataTemplate>
   </Application.DataTemplates>
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="/Styles/Theme.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <Fluent2Theme />
     <Style Selector="TextBlock">
-      <Setter Property="Foreground" Value="#1C1915" />
+      <Setter Property="Foreground" Value="{DynamicResource LdTextBrush}" />
     </Style>
+
+    <!-- Default (secondary) button: soft card surface, 12px radius -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="{DynamicResource LdButtonRadius}" />
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdCardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LdTextBrush}" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdSurface2Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdBorderBrush}" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdSurface2Brush}" />
+    </Style>
+
+    <!-- Primary: brand blue with a darker bottom edge -->
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#0F6E6B" />
       <Setter Property="Foreground" Value="White" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Padding" Value="16,9" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="0,0,0,3" />
     </Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdBrandBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdBrandDarkBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdBrandLightBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdBrandBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdBrandDarkBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdBrandDarkBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Danger: red with a darker bottom edge -->
     <Style Selector="Button.danger">
-      <Setter Property="Background" Value="#B42318" />
       <Setter Property="Foreground" Value="White" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Padding" Value="16,9" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="0,0,0,3" />
     </Style>
+    <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdRedBrush}" />
+      <Setter Property="BorderBrush" Value="#A82323" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E8504F" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LdRedBrush}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#A82323" />
+      <Setter Property="BorderBrush" Value="#A82323" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Quiet: transparent text button -->
     <Style Selector="Button.quiet">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="#3F4946" />
       <Setter Property="Padding" Value="12,8" />
     </Style>
+    <Style Selector="Button.quiet /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource LdTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LdSurface2Brush}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
     <Style Selector="Button:disabled">
       <Setter Property="Opacity" Value="0.45" />
     </Style>

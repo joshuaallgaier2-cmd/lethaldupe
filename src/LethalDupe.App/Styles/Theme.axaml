@@ -1,0 +1,90 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    lethaldupe palette, matched to the combatlethality website.
+    Every color the UI uses is defined here; views reference the Ld* brushes only.
+    Light and Dark variants switch automatically with the OS theme (App.RequestedThemeVariant="Default").
+  -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="LdBgColor">#F6F5F2</Color>
+      <Color x:Key="LdCardColor">#FFFFFF</Color>
+      <Color x:Key="LdSurface2Color">#EEEDE9</Color>
+      <Color x:Key="LdTextColor">#1E2024</Color>
+      <Color x:Key="LdTextSecondaryColor">#5E6470</Color>
+      <Color x:Key="LdBorderColor">#1418181B</Color>
+      <Color x:Key="LdAccentTextColor">#3B5BDB</Color>
+      <Color x:Key="LdBrandSoftColor">#173B5BDB</Color>
+      <Color x:Key="LdOrangeTextColor">#B35900</Color>
+      <SolidColorBrush x:Key="LdBgBrush" Color="{StaticResource LdBgColor}" />
+      <SolidColorBrush x:Key="LdCardBrush" Color="{StaticResource LdCardColor}" />
+      <SolidColorBrush x:Key="LdSurface2Brush" Color="{StaticResource LdSurface2Color}" />
+      <SolidColorBrush x:Key="LdTextBrush" Color="{StaticResource LdTextColor}" />
+      <SolidColorBrush x:Key="LdTextSecondaryBrush" Color="{StaticResource LdTextSecondaryColor}" />
+      <SolidColorBrush x:Key="LdBorderBrush" Color="{StaticResource LdBorderColor}" />
+      <SolidColorBrush x:Key="LdAccentTextBrush" Color="{StaticResource LdAccentTextColor}" />
+      <SolidColorBrush x:Key="LdBrandSoftBrush" Color="{StaticResource LdBrandSoftColor}" />
+      <SolidColorBrush x:Key="LdOrangeTextBrush" Color="{StaticResource LdOrangeTextColor}" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="LdBgColor">#141619</Color>
+      <Color x:Key="LdCardColor">#1C1F24</Color>
+      <Color x:Key="LdSurface2Color">#252930</Color>
+      <Color x:Key="LdTextColor">#E6E8EC</Color>
+      <Color x:Key="LdTextSecondaryColor">#949BA6</Color>
+      <Color x:Key="LdBorderColor">#14FFFFFF</Color>
+      <Color x:Key="LdAccentTextColor">#748FFC</Color>
+      <Color x:Key="LdBrandSoftColor">#26748FFC</Color>
+      <Color x:Key="LdOrangeTextColor">#E67700</Color>
+      <SolidColorBrush x:Key="LdBgBrush" Color="{StaticResource LdBgColor}" />
+      <SolidColorBrush x:Key="LdCardBrush" Color="{StaticResource LdCardColor}" />
+      <SolidColorBrush x:Key="LdSurface2Brush" Color="{StaticResource LdSurface2Color}" />
+      <SolidColorBrush x:Key="LdTextBrush" Color="{StaticResource LdTextColor}" />
+      <SolidColorBrush x:Key="LdTextSecondaryBrush" Color="{StaticResource LdTextSecondaryColor}" />
+      <SolidColorBrush x:Key="LdBorderBrush" Color="{StaticResource LdBorderColor}" />
+      <SolidColorBrush x:Key="LdAccentTextBrush" Color="{StaticResource LdAccentTextColor}" />
+      <SolidColorBrush x:Key="LdBrandSoftBrush" Color="{StaticResource LdBrandSoftColor}" />
+      <SolidColorBrush x:Key="LdOrangeTextBrush" Color="{StaticResource LdOrangeTextColor}" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Point Fluent's accent (checkboxes, progress bar, focus rings, text selection) at the brand blue -->
+  <Color x:Key="SystemAccentColor">#3B5BDB</Color>
+  <Color x:Key="SystemAccentColorLight1">#5C7CFA</Color>
+  <Color x:Key="SystemAccentColorLight2">#748FFC</Color>
+  <Color x:Key="SystemAccentColorLight3">#91A7FF</Color>
+  <Color x:Key="SystemAccentColorDark1">#2B44B8</Color>
+  <Color x:Key="SystemAccentColorDark2">#233A9C</Color>
+  <Color x:Key="SystemAccentColorDark3">#1C2F80</Color>
+  <!-- Brand -->
+  <Color x:Key="LdBrandColor">#3B5BDB</Color>
+  <Color x:Key="LdBrandLightColor">#748FFC</Color>
+  <Color x:Key="LdBrandDarkColor">#2B44B8</Color>
+  <SolidColorBrush x:Key="LdBrandBrush" Color="{StaticResource LdBrandColor}" />
+  <SolidColorBrush x:Key="LdBrandLightBrush" Color="{StaticResource LdBrandLightColor}" />
+  <SolidColorBrush x:Key="LdBrandDarkBrush" Color="{StaticResource LdBrandDarkColor}" />
+
+  <!-- Status -->
+  <Color x:Key="LdGreenColor">#2F9E44</Color>
+  <Color x:Key="LdOrangeColor">#E67700</Color>
+  <Color x:Key="LdRedColor">#E03131</Color>
+  <SolidColorBrush x:Key="LdGreenBrush" Color="{StaticResource LdGreenColor}" />
+  <SolidColorBrush x:Key="LdOrangeBrush" Color="{StaticResource LdOrangeColor}" />
+  <SolidColorBrush x:Key="LdRedBrush" Color="{StaticResource LdRedColor}" />
+  <SolidColorBrush x:Key="LdGreenSoftBrush" Color="#1F2F9E44" />
+  <SolidColorBrush x:Key="LdOrangeSoftBrush" Color="#1FE67700" />
+  <SolidColorBrush x:Key="LdRedSoftBrush" Color="#1FE03131" />
+  <SolidColorBrush x:Key="LdGreenBorderBrush" Color="#592F9E44" />
+  <SolidColorBrush x:Key="LdOrangeBorderBrush" Color="#59E67700" />
+  <SolidColorBrush x:Key="LdRedBorderBrush" Color="#59E03131" />
+
+  <!-- Log console is dark in both themes -->
+  <SolidColorBrush x:Key="LdLogBgBrush" Color="#141619" />
+  <SolidColorBrush x:Key="LdLogTextBrush" Color="#E6E8EC" />
+
+  <!-- Shape and type -->
+  <CornerRadius x:Key="LdCardRadius">18</CornerRadius>
+  <CornerRadius x:Key="LdBannerRadius">14</CornerRadius>
+  <CornerRadius x:Key="LdButtonRadius">12</CornerRadius>
+  <FontFamily x:Key="LdFontFamily">-apple-system, SF Pro Display, Plus Jakarta Sans, Helvetica Neue, Arial, Segoe UI, Inter, sans-serif</FontFamily>
+</ResourceDictionary>
