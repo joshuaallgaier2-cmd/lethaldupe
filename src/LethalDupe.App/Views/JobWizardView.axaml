@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LethalDupe.ViewModels"
+             xmlns:controls="using:LethalDupe.Controls"
+             x:Class="LethalDupe.Views.JobWizardView"
+             x:DataType="vm:JobWizardViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="#1C2B2A" Padding="28,16">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="#F4F1EA" />
+            <TextBlock Text="{Binding SourceMeta}" Foreground="#C9D4CF" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="quiet" Content="Cancel" Command="{Binding CancelCommand}" Foreground="#F4F1EA" />
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="16" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StepChip">
+              <TextBlock Text="{Binding Display}" FontWeight="SemiBold" Foreground="#F4F1EA" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" Padding="28,20">
+      <StackPanel Spacing="16" MaxWidth="920">
+        <StackPanel IsVisible="{Binding ShowSource}" Spacing="12">
+          <TextBlock Text="Source disk" FontSize="18" FontWeight="SemiBold" />
+          <Border Background="White" BorderBrush="#E2DCD0" BorderThickness="1" CornerRadius="12" Padding="16">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding SourceTitle}" FontSize="16" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SourceMeta}" Foreground="#6E675E" />
+              <controls:DiskMapControl Slices="{Binding SourceSlices}" DiskSize="{Binding SourceSize}" Height="48" />
+              <TextBlock Text="The copy includes the partitions you select on the next steps. Unallocated gaps are not copied unless you use a same-size whole-disk copy." TextWrapping="Wrap" Foreground="#6E675E" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding ShowDestination}" Spacing="12">
+          <TextBlock Text="Destination disk" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="The disk you pick is erased. The system disk is locked out." TextWrapping="Wrap" Foreground="#6E675E" />
+          <ItemsControl ItemsSource="{Binding Destinations}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DestinationChoice">
+                <Button Command="{Binding ChooseCommand}" Margin="0,0,0,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="White" IsEnabled="{Binding CanSelect}">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <Border Width="18" Height="18" CornerRadius="9" BorderBrush="#0F6E6B" BorderThickness="2" Margin="0,0,12,0" VerticalAlignment="Center">
+                      <Border Width="10" Height="10" CornerRadius="5" Background="#0F6E6B" IsVisible="{Binding IsSelected}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding PathText}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" />
+                      <TextBlock Text="{Binding Reason}" Foreground="#6E675E" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding ShowPartitions}" Spacing="12">
+          <TextBlock Text="Partitions and copy options" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="Leave the EFI and recovery partitions selected if the copy should boot. lethaldupe does not shrink a filesystem to fit a smaller disk. It can expand the last partition onto a larger one." TextWrapping="Wrap" Foreground="#6E675E" />
+          <ItemsControl ItemsSource="{Binding Partitions}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PartitionChoice">
+                <CheckBox IsChecked="{Binding IsSelected}" Margin="0,4">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Detail}" Foreground="#6E675E" FontSize="12" />
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <CheckBox IsVisible="{Binding IsClone}" IsChecked="{Binding WholeDisk}" IsEnabled="{Binding CanChooseWholeDisk}" Content="Sector-by-sector copy of the entire disk" />
+          <TextBlock IsVisible="{Binding IsClone}" Text="{Binding WholeDiskHint}" Foreground="#6E675E" TextWrapping="Wrap" />
+          <CheckBox IsChecked="{Binding SmartCopy}" Content="Smart copy for NTFS (copy used clusters; other filesystems are copied sector by sector)" />
+          <CheckBox IsVisible="{Binding !IsImage}" IsChecked="{Binding ExpandLast}" Content="Expand the last partition to fill a larger destination" />
+          <CheckBox IsVisible="{Binding !IsImage}" IsChecked="{Binding VerifyAfter}" Content="Verify after copying (reads the destination back and compares it)" />
+          <TextBlock Text="{Binding PlanError}" Foreground="#B42318" TextWrapping="Wrap" IsVisible="{Binding PlanError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding ShowFile}" Spacing="12">
+          <TextBlock Text="Image file" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding BusyMessage}" IsVisible="{Binding BusyMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Text="{Binding ImagePath}" PlaceholderText="Path to a .ldimg file" />
+            <Button Grid.Column="1" Margin="8,0,0,0" Content="Browse" Command="{Binding BrowseCommand}" />
+          </Grid>
+          <TextBlock Text="{Binding FileError}" Foreground="#B42318" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Notes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding ShowConfirm}" Spacing="14">
+          <TextBlock Text="Review" FontSize="18" FontWeight="SemiBold" />
+          <Border IsVisible="{Binding !IsImage}" Background="#F8E4DC" BorderBrush="#E3B2A6" BorderThickness="1" CornerRadius="10" Padding="14">
+            <TextBlock TextWrapping="Wrap" Foreground="#7A2E22" FontWeight="SemiBold"
+                       Text="The destination disk will be permanently erased. A failed or cancelled copy leaves that disk incomplete." />
+          </Border>
+          <ItemsControl ItemsSource="{Binding PlanLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlanLine">
+                <Grid ColumnDefinitions="2*,*,*,*" Margin="0,3">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Grid.Column="1" Text="{Binding From}" />
+                  <TextBlock Grid.Column="2" Text="{Binding To}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Mode}" Foreground="#0F6E6B" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Notes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <CheckBox IsVisible="{Binding NeedsLiveAck}" IsChecked="{Binding AcknowledgeLive}" Content="I understand this live source may produce a crash-consistent copy." />
+          <CheckBox IsVisible="{Binding !IsImage}" IsChecked="{Binding AcknowledgeErase}" Content="I understand the destination disk will be permanently erased." />
+          <StackPanel IsVisible="{Binding !IsImage}" Spacing="6">
+            <TextBlock TextWrapping="Wrap">
+              <Run Text="Type " />
+              <Run Text="{Binding ConfirmationTarget}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontWeight="SemiBold" />
+              <Run Text=" to confirm." />
+            </TextBlock>
+            <TextBox Text="{Binding ConfirmationText}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="18" PlaceholderText="{Binding ConfirmationTarget}" />
+          </StackPanel>
+          <TextBlock Text="{Binding PlanError}" Foreground="#B42318" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" Background="#E7E1D6" Padding="28,12">
+      <Grid ColumnDefinitions="Auto,*">
+        <Button Content="Back" Command="{Binding BackCommand}" IsVisible="{Binding ShowBack}" />
+        <Button Grid.Column="1" HorizontalAlignment="Right" Content="{Binding NextLabel}" Command="{Binding NextCommand}" Classes.danger="{Binding NextIsDanger}" Classes.primary="{Binding !NextIsDanger}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

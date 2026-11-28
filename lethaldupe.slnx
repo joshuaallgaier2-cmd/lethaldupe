@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LethalDupe.App/LethalDupe.App.csproj" />
+    <Project Path="src/LethalDupe.Core/LethalDupe.Core.csproj" />
+    <Project Path="src/LethalDupe.Platform/LethalDupe.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LethalDupe.Tests/LethalDupe.Tests.csproj" />
+  </Folder>
+</Solution>

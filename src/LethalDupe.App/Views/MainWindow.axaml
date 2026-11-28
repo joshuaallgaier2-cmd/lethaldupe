@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:LethalDupe.ViewModels"
+        x:Class="LethalDupe.Views.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Title="lethaldupe"
+        Width="1180"
+        Height="800"
+        MinWidth="920"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="/Assets/lethaldupe.ico"
+        Background="#F4F1EA"
+        FontFamily="Inter, sans-serif">
+  <Grid>
+    <ContentControl Content="{Binding Page}" />
+    <Border VerticalAlignment="Top" Margin="24,12" Padding="14" CornerRadius="10"
+            Background="#F8E4DC" BorderBrush="#E3B2A6" BorderThickness="1"
+            IsVisible="{Binding CloseWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding CloseWarning}" TextWrapping="Wrap" Foreground="#7A2E22" FontWeight="SemiBold" />
+    </Border>
+  </Grid>
+</Window>

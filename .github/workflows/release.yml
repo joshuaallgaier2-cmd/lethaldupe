@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: osx-x64
+            os: macos-latest
+          - rid: osx-arm64
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet publish src/LethalDupe.App/LethalDupe.App.csproj \
+            -c Release -r "${{ matrix.rid }}" --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:EnableWindowsTargeting=true \
+            -p:DebugType=none \
+            -o "$RUNNER_TEMP/publish"
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          rid="${{ matrix.rid }}"
+          mkdir -p dist
+          cp README.md "$RUNNER_TEMP/publish/README.md"
+          if [ "$rid" = "win-x64" ]; then
+            (cd "$RUNNER_TEMP/publish" && zip -r "$GITHUB_WORKSPACE/dist/lethaldupe-${version}-win-x64.zip" lethaldupe.exe README.md)
+          elif [ "$rid" = "linux-x64" ]; then
+            chmod +x "$RUNNER_TEMP/publish/lethaldupe"
+            tar -C "$RUNNER_TEMP/publish" -czf "dist/lethaldupe-${version}-linux-x64.tar.gz" lethaldupe README.md
+          else
+            chmod +x "$RUNNER_TEMP/publish/lethaldupe"
+            app="dist/lethaldupe.app"
+            mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+            sed "s/1.0.0/${version}/g" packaging/Info.plist > "$app/Contents/Info.plist"
+            cp "$RUNNER_TEMP/publish/lethaldupe" "$app/Contents/MacOS/lethaldupe"
+            cp README.md "$app/Contents/Resources/README.md"
+            tar -C dist -czf "dist/lethaldupe-${version}-${rid}.tar.gz" lethaldupe.app
+            hdiutil create -volname lethaldupe -srcfolder "$app" -ov -format UDZO "dist/lethaldupe-${version}-${rid}.dmg"
+            rm -rf "$app"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lethaldupe-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: artifacts/*

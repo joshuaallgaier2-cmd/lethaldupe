@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LethalDupe.Platform</RootNamespace>
+    <AssemblyName>LethalDupe.Platform</AssemblyName>
+    <Description>Windows, Linux, and macOS disk enumeration and raw device access for lethaldupe.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LethalDupe.Core\LethalDupe.Core.csproj" />
+  </ItemGroup>
+</Project>

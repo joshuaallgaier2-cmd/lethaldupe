@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LethalDupe.Core</RootNamespace>
+    <AssemblyName>LethalDupe.Core</AssemblyName>
+    <Description>Disk layout, safety checks, NTFS smart copy, and the lethaldupe clone engine.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" Version="8.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test
+        run: dotnet test lethaldupe.slnx -c Release --nologo
+
+  publish-smoke:
+    name: Publish smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish Linux and run the self-test
+        run: |
+          dotnet publish src/LethalDupe.App/LethalDupe.App.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o "$RUNNER_TEMP/linux"
+          "$RUNNER_TEMP/linux/lethaldupe" --self-test
+          "$RUNNER_TEMP/linux/lethaldupe" --version
+      - name: Publish Windows (cross compile)
+        run: |
+          dotnet publish src/LethalDupe.App/LethalDupe.App.csproj \
+            -c Release -r win-x64 --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:EnableWindowsTargeting=true \
+            -o "$RUNNER_TEMP/win"
+          test -f "$RUNNER_TEMP/win/lethaldupe.exe"

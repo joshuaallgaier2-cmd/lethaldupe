@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LethalDupe.ViewModels"
+             xmlns:controls="using:LethalDupe.Controls"
+             x:Class="LethalDupe.Views.DiskListView"
+             x:DataType="vm:DiskListViewModel">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="#1C2B2A" Padding="28,18">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="lethaldupe" FontSize="22" FontWeight="SemiBold" Foreground="#F4F1EA" />
+          <TextBlock Text="Clone a disk, save an image, or restore one. The destination is erased." FontSize="13" Foreground="#C9D4CF" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="quiet" Content="Restore image" Command="{Binding RestoreCommand}" Foreground="#F4F1EA" Margin="0,0,8,0" />
+        <Button Grid.Column="2" Classes="primary" Content="Refresh" Command="{Binding RefreshCommand}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" Padding="28,20">
+      <StackPanel Spacing="14">
+        <Border IsVisible="{Binding IsSample}" Background="#F3E2B8" BorderBrush="#E0C27A" BorderThickness="1" CornerRadius="10" Padding="14">
+          <TextBlock TextWrapping="Wrap" Foreground="#5C4310"
+                     Text="Sample disks. Nothing here is a real device. Cloning and imaging stay inside memory so you can practice the wizard. Start without --sample to see the disks on this computer." />
+        </Border>
+        <Border IsVisible="{Binding ShowElevation}" Background="#F8E4DC" BorderBrush="#E3B2A6" BorderThickness="1" CornerRadius="10" Padding="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Administrator rights are required to read and write disks." FontWeight="SemiBold" Foreground="#7A2E22" />
+              <TextBlock Text="{Binding ElevationHint}" TextWrapping="Wrap" Foreground="#7A2E22" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="danger" Content="Restart as administrator" Command="{Binding RelaunchCommand}" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <Border IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Background="#F8E4DC" CornerRadius="10" Padding="14">
+          <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="#7A2E22" />
+        </Border>
+        <TextBlock Text="Disks on this computer" FontSize="16" FontWeight="SemiBold" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="4" />
+        <TextBlock IsVisible="{Binding IsEmpty}" Text="No disks were found. Plug one in and refresh. On Linux and macOS, lethaldupe must run as root to open raw devices." TextWrapping="Wrap" Foreground="#6E675E" Margin="0,12,0,0" />
+
+        <ItemsControl ItemsSource="{Binding Disks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DiskRowViewModel">
+              <Border Background="White" BorderBrush="#E2DCD0" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,12">
+                <StackPanel Spacing="12">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border Width="36" Height="36" CornerRadius="18" Background="#E7F2F1" VerticalAlignment="Center">
+                      <TextBlock Text="●" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#0F6E6B" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+                        <Border Background="#F4F1EA" CornerRadius="6" Padding="6,2">
+                          <TextBlock Text="{Binding Badge}" FontSize="11" Foreground="#6E675E" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Meta}" Foreground="#6E675E" FontSize="12" />
+                      <TextBlock Text="{Binding PathText}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" Foreground="#3F4946" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </Grid>
+                  <controls:DiskMapControl Slices="{Binding Slices}" DiskSize="{Binding Disk.SizeBytes}" Height="48" />
+                  <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PartitionLine">
+                        <Grid ColumnDefinitions="2*,*,*,2*" Margin="0,2">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                          <TextBlock Grid.Column="1" Text="{Binding FileSystem}" Foreground="#6E675E" />
+                          <TextBlock Grid.Column="2" Text="{Binding Size}" />
+                          <TextBlock Grid.Column="3" Text="{Binding Used}" Foreground="#6E675E" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Image this disk" Command="{Binding ImageCommand}" />
+                    <Button Classes="primary" Content="Clone this disk" Command="{Binding CloneCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="#E7E1D6" Padding="28,10">
+      <TextBlock Text="{Binding Status}" Foreground="#3F4946" />
+    </Border>
+  </Grid>
+</UserControl>

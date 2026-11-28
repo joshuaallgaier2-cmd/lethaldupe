@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LethalDupe.ViewModels"
+             x:Class="LethalDupe.Views.OperationView"
+             x:DataType="vm:OperationViewModel"
+             x:Name="Root">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="#1C2B2A" Padding="28,18">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="#F4F1EA" />
+        <TextBlock Text="{Binding Stage}" Foreground="#C9D4CF" />
+      </StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1" Padding="28,20">
+      <StackPanel Spacing="16">
+        <Border IsVisible="{Binding Succeeded}" Background="#E7F2F1" BorderBrush="#0F6E6B" BorderThickness="1" CornerRadius="10" Padding="14">
+          <TextBlock Text="{Binding Result}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#0F6E6B" />
+        </Border>
+        <Border IsVisible="{Binding ShowFailure}" Background="#F8E4DC" BorderBrush="#E3B2A6" BorderThickness="1" CornerRadius="10" Padding="14">
+          <TextBlock Text="{Binding Result}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#7A2E22" />
+        </Border>
+        <Border Background="White" BorderBrush="#E2DCD0" BorderThickness="1" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="10">
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding Fraction}" Height="14" />
+            <Grid ColumnDefinitions="*,*,*">
+              <StackPanel>
+                <TextBlock Text="Copied" Foreground="#6E675E" FontSize="12" />
+                <TextBlock Text="{Binding Copied}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="Speed" Foreground="#6E675E" FontSize="12" />
+                <TextBlock Text="{Binding Speed}" FontWeight="SemiBold" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="Elapsed" Foreground="#6E675E" FontSize="12" />
+                <TextBlock Text="{Binding ElapsedText}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding RemainingText}" Foreground="#6E675E" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding LogPath}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" Foreground="#6E675E" />
+        <Border Background="#1C1915" CornerRadius="10" Padding="12" MinHeight="280">
+          <ScrollViewer x:Name="LogScroller">
+            <ItemsControl ItemsSource="{Binding LogLines}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" Foreground="#E7E1D6" FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="12" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="#E7E1D6" Padding="28,12">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="Cancel" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" Classes="danger" />
+        <Button Content="Back to disks" Command="{Binding CloseCommand}" IsVisible="{Binding !IsRunning}" Classes="primary" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>
