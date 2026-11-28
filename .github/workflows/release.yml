@@ -39,7 +39,18 @@ jobs:
             -p:EnableWindowsTargeting=true \
             -p:DebugType=none \
             -o "$RUNNER_TEMP/publish"
-      - name: Package
+      - name: Package (Windows)
+        if: matrix.rid == 'win-x64'
+        # windows-latest's Git Bash has no `zip`, so the Windows zip is built with PowerShell.
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $publish = Join-Path $env:RUNNER_TEMP 'publish'
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item README.md (Join-Path $publish 'README.md')
+          Compress-Archive -Force -Path (Join-Path $publish 'lethaldupe.exe'), (Join-Path $publish 'README.md') -DestinationPath "dist/lethaldupe-$version-win-x64.zip"
+      - name: Package (Linux and macOS)
+        if: matrix.rid != 'win-x64'
         shell: bash
         run: |
           set -euo pipefail
@@ -47,9 +58,7 @@ jobs:
           rid="${{ matrix.rid }}"
           mkdir -p dist
           cp README.md "$RUNNER_TEMP/publish/README.md"
-          if [ "$rid" = "win-x64" ]; then
-            (cd "$RUNNER_TEMP/publish" && zip -r "$GITHUB_WORKSPACE/dist/lethaldupe-${version}-win-x64.zip" lethaldupe.exe README.md)
-          elif [ "$rid" = "linux-x64" ]; then
+          if [ "$rid" = "linux-x64" ]; then
             chmod +x "$RUNNER_TEMP/publish/lethaldupe"
             tar -C "$RUNNER_TEMP/publish" -czf "dist/lethaldupe-${version}-linux-x64.tar.gz" lethaldupe README.md
           else

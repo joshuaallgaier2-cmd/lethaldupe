@@ -47,3 +47,26 @@ jobs:
             -p:EnableWindowsTargeting=true \
             -o "$RUNNER_TEMP/win"
           test -f "$RUNNER_TEMP/win/lethaldupe.exe"
+
+  package-smoke-windows:
+    name: Package smoke (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish, self-test and zip the same way the Release workflow does
+        shell: pwsh
+        run: |
+          dotnet publish src/LethalDupe.App/LethalDupe.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o "$env:RUNNER_TEMP/publish"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Join-Path $env:RUNNER_TEMP 'publish/lethaldupe.exe'
+          & $exe --version
+          & $exe --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item README.md (Join-Path $env:RUNNER_TEMP 'publish/README.md')
+          Compress-Archive -Force -Path $exe, (Join-Path $env:RUNNER_TEMP 'publish/README.md') -DestinationPath dist/lethaldupe-ci-win-x64.zip
+          if (-not (Test-Path dist/lethaldupe-ci-win-x64.zip)) { exit 1 }
+
