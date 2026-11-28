@@ -1,12 +1,19 @@
 # lethaldupe
 
+[![CI](https://github.com/joshuaallgaier2-cmd/lethaldupe/actions/workflows/ci.yml/badge.svg)](https://github.com/joshuaallgaier2-cmd/lethaldupe/actions/workflows/ci.yml)
+[![Release](https://github.com/joshuaallgaier2-cmd/lethaldupe/actions/workflows/release.yml/badge.svg)](https://github.com/joshuaallgaier2-cmd/lethaldupe/actions/workflows/release.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/joshuaallgaier2-cmd/lethaldupe)](https://github.com/joshuaallgaier2-cmd/lethaldupe/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/joshuaallgaier2-cmd/lethaldupe/blob/main/LICENSE)
+
 lethaldupe is a cross-platform disk clone and imaging app for Windows, macOS, and Linux. The main window lists physical disks as horizontal partition maps (label, mount, filesystem, size, used space). From a disk you can clone it onto another disk, save an image, or restore an image, with a progress bar, speed, elapsed and remaining time, and a log.
 
 It is a destructive tool. The destination disk is erased. Read this page before you point it at a drive.
 
+Repository: https://github.com/joshuaallgaier2-cmd/lethaldupe
+
 ## Download
 
-Published builds are attached to [GitHub Releases](https://github.com/lethaldupe/lethaldupe/releases) when a `v*` tag is pushed. Each release has:
+Published builds are attached to [GitHub Releases](https://github.com/joshuaallgaier2-cmd/lethaldupe/releases) when a `v*` tag is pushed. Download the latest build from that page. Each release has:
 
 | File | Platform |
 | --- | --- |
