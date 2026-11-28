@@ -10,14 +10,14 @@
         MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Icon="/Assets/lethaldupe.ico"
-        Background="#F4F1EA"
-        FontFamily="Inter, sans-serif">
+        Background="{DynamicResource LdBgBrush}"
+        FontFamily="{DynamicResource LdFontFamily}">
   <Grid>
     <ContentControl Content="{Binding Page}" />
-    <Border VerticalAlignment="Top" Margin="24,12" Padding="14" CornerRadius="10"
-            Background="#F8E4DC" BorderBrush="#E3B2A6" BorderThickness="1"
+    <Border VerticalAlignment="Top" Margin="24,12" Padding="14" CornerRadius="{DynamicResource LdBannerRadius}"
+            Background="{DynamicResource LdRedSoftBrush}" BorderBrush="{DynamicResource LdRedBorderBrush}" BorderThickness="1"
             IsVisible="{Binding CloseWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-      <TextBlock Text="{Binding CloseWarning}" TextWrapping="Wrap" Foreground="#7A2E22" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding CloseWarning}" TextWrapping="Wrap" Foreground="{DynamicResource LdRedBrush}" FontWeight="SemiBold" />
     </Border>
   </Grid>
 </Window>

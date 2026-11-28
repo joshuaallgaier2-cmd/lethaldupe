@@ -43,6 +43,24 @@ public class DiskMapControl : Control
         set => SetValue(DiskSizeProperty, value);
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ActualThemeVariantChanged += OnThemeVariantChanged;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        ActualThemeVariantChanged -= OnThemeVariantChanged;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnThemeVariantChanged(object? sender, EventArgs e) => InvalidateVisual();
+
+    private IBrush ResourceBrush(string key, Color fallback)
+        => this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush
+            ? brush
+            : new SolidColorBrush(fallback);
     public override void Render(DrawingContext context)
     {
         _hits.Clear();
@@ -52,7 +70,7 @@ public class DiskMapControl : Control
             return;
 
         var track = new Rect(0, 0, width, height);
-        context.DrawRectangle(new SolidColorBrush(Color.Parse("#E7E1D6")), null, new RoundedRect(track, 8));
+        context.DrawRectangle(ResourceBrush("LdSurface2Brush", Color.Parse("#EEEDE9")), null, new RoundedRect(track, 8));
         var slices = Slices;
         var diskSize = DiskSize;
         if (slices == null || slices.Count == 0 || diskSize == 0)
@@ -113,13 +131,13 @@ public class DiskMapControl : Control
 
     private static readonly Color[] Palette =
     [
-        Color.Parse("#1F7A72"),
-        Color.Parse("#C4622D"),
-        Color.Parse("#3D5A80"),
-        Color.Parse("#A6842A"),
-        Color.Parse("#5E6B3A"),
-        Color.Parse("#7A4E68"),
-        Color.Parse("#2F6F8F"),
-        Color.Parse("#8C5A3C"),
+        Color.Parse("#3B5BDB"),
+        Color.Parse("#2F9E44"),
+        Color.Parse("#E67700"),
+        Color.Parse("#748FFC"),
+        Color.Parse("#1098AD"),
+        Color.Parse("#7048E8"),
+        Color.Parse("#2B44B8"),
+        Color.Parse("#D6336C"),
     ];
 }
