@@ -131,7 +131,8 @@ public static class WindowsShadowCopy
                 }
 
                 var device = WindowsBlockDevice.OpenPath(created.Value.Device, write: false, partition.LengthBytes, disk.SectorSize);
-                shadows.Add(new Shadow(created.Value.Id, partition.OffsetBytes, partition.LengthBytes, device));
+                var volumeLength = ShadowVolumeLength(device, partition.LengthBytes, disk.SectorSize);
+                shadows.Add(new Shadow(created.Value.Id, partition.OffsetBytes, partition.LengthBytes, volumeLength, device));
                 log.Info($"Reading {root.TrimEnd('\\')} through shadow copy {created.Value.Device}.");
             }
         }
@@ -148,6 +149,37 @@ public static class WindowsShadowCopy
         var raw = WindowsBlockDevice.Open(disk, write: false);
         reader = new ShadowedDisk(raw, shadows, disk.SizeBytes, disk.SectorSize, disk.DevicePath);
         return (ShadowedDisk)reader;
+    }
+
+    /// <summary>
+    /// Bytes of the shadow volume that can actually be read. The device reports the whole partition, but NTFS keeps a
+    /// backup boot sector in the partition's last sector, outside the filesystem, and reading it (or a trailing partial
+    /// cluster) through the volume fails. The NTFS boot sector says how many sectors and clusters the filesystem has.
+    /// </summary>
+    internal static ulong ShadowVolumeLength(IBlockDevice device, ulong partitionLength, int sectorSize)
+    {
+        try
+        {
+            var boot = new byte[Math.Max(sectorSize, 512)];
+            device.Read(0, boot);
+            if (System.Text.Encoding.ASCII.GetString(boot, 3, 8) == "NTFS    ")
+            {
+                var bytesPerSector = BitConverter.ToUInt16(boot, 0x0B);
+                var totalSectors = BitConverter.ToUInt64(boot, 0x28);
+                var clusterBytes = (ulong)bytesPerSector * boot[0x0D];
+                var length = totalSectors * bytesPerSector;
+                // A trailing partial cluster cannot be read through the volume either; the raw disk supplies it.
+                if (clusterBytes > 0)
+                    length -= length % clusterBytes;
+                if (length > 0 && length <= partitionLength)
+                    return length;
+            }
+        }
+        catch (DiskOperationException)
+        {
+        }
+
+        return partitionLength > (ulong)sectorSize ? partitionLength - (ulong)sectorSize : partitionLength;
     }
 
     private static (string Id, string Device)? Create(string root)
@@ -172,13 +204,17 @@ public static class WindowsShadowCopy
 
     private sealed class Shadow : IDisposable
     {
-        public Shadow(string id, ulong offset, ulong length, IBlockDevice device)
+        public Shadow(string id, ulong offset, ulong length, ulong volumeLength, IBlockDevice device)
         {
             Id = id;
             Offset = offset;
             Length = length;
+            VolumeLength = volumeLength;
             Device = device;
         }
+
+        /// <summary>Bytes actually readable from the shadow volume (<= Length).</summary>
+        public ulong VolumeLength { get; }
 
         public string Id { get; }
         public ulong Offset { get; }
@@ -228,12 +264,34 @@ public static class WindowsShadowCopy
                 var slice = buffer[done..];
                 if (shadow == null)
                 {
-                    _raw.Read(position, slice);
-                    return;
+                    // Raw (unshadowed) region: stop at the start of the next shadowed partition so a read that
+                    // spans a gap and a shadowed volume still reads the volume from its snapshot.
+                    var next = _shadows.Where(item => item.Offset > position).Select(item => item.Offset).DefaultIfEmpty(ulong.MaxValue).Min();
+                    var rawCount = (int)Math.Min((ulong)slice.Length, next - position);
+                    _raw.Read(position, slice[..rawCount]);
+                    done += rawCount;
+                    continue;
                 }
 
                 var inside = (int)Math.Min((ulong)slice.Length, shadow.Offset + shadow.Length - position);
-                shadow.Device.Read(position - shadow.Offset, slice[..inside]);
+                var relative = position - shadow.Offset;
+                // The shadow volume is a little shorter than its partition (NTFS keeps its backup boot sector in the
+                // last sector of the partition, outside the volume), so read that tail from the raw disk instead.
+                var fromShadow = relative >= shadow.VolumeLength ? 0 : (int)Math.Min((ulong)inside, shadow.VolumeLength - relative);
+                if (fromShadow > 0)
+                {
+                    try
+                    {
+                        shadow.Device.Read(relative, slice[..fromShadow]);
+                    }
+                    catch (DiskOperationException ex)
+                    {
+                        throw new DiskOperationException(
+                            $"{ex.Message} (shadow read at {relative}, {fromShadow} bytes; volume length {shadow.VolumeLength}, partition length {shadow.Length}, device length {(shadow.Device as WindowsBlockDevice)?.QueryLength()})");
+                    }
+                }
+                if (fromShadow < inside)
+                    _raw.Read(position + (ulong)fromShadow, slice[fromShadow..inside]);
                 done += inside;
             }
         }
